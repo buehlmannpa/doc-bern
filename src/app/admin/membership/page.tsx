@@ -14,6 +14,7 @@ const FIELDS: { key: keyof Membership; label: string; hint?: string }[] = [
   { key: "recipient", label: "Empfänger der Überweisung" },
   { key: "iban", label: "IBAN", hint: "Leer lassen, wenn keine Banküberweisung angezeigt werden soll" },
   { key: "bank", label: "Bank (optional)" },
+  { key: "notice", label: "Wichtiger Hinweis an die Mitglieder", hint: "Wird auf der Startseite hervorgehoben. Leer lassen, um keinen Hinweis zu zeigen" },
   { key: "reference", label: "Zahlungszweck", hint: "z.B. «Mitgliederbeitrag 2027, Vor- und Nachname»" },
 ];
 

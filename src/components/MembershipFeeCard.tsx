@@ -24,6 +24,12 @@ export default function MembershipFeeCard({ m }: { m: Membership }) {
         {m.dueNote ? ` · ${m.dueNote}` : ""}
       </p>
 
+      {m.notice && (
+        <p className="mt-3 text-sm font-semibold rounded-xl p-3" role="note" data-testid="fee-notice" style={{ background: "rgba(255,149,0,0.12)", color: "#b26a00" }}>
+          {m.notice}
+        </p>
+      )}
+
       {!hasTwint && !hasBank && (
         <p className="text-sm mt-3" style={{ color: "var(--text-secondary)" }}>Die Zahlungsangaben folgen in Kürze.</p>
       )}

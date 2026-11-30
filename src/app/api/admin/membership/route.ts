@@ -19,7 +19,7 @@ export async function PUT(request: Request) {
     // Ersetztes oder entferntes QR-Bild aus dem Bildspeicher löschen
     await deleteReplacedBlobs(before.twintQrUrl ? [before.twintQrUrl] : [], next.twintQrUrl ? [next.twintQrUrl] : []);
     const labels: Record<string, string> = {
-      amount: "Betrag", dueNote: "Frist", twintNumber: "Twint-Nummer", twintQrUrl: "Twint-QR", recipient: "Empfänger", iban: "IBAN", bank: "Bank", reference: "Zahlungszweck",
+      amount: "Betrag", dueNote: "Frist", twintNumber: "Twint-Nummer", twintQrUrl: "Twint-QR", recipient: "Empfänger", iban: "IBAN", bank: "Bank", reference: "Zahlungszweck", notice: "Hinweis",
     };
     const changed = (Object.keys(labels) as (keyof typeof next)[]).filter((k) => before[k] !== next[k]).map((k) => labels[k]);
     await logAudit(request, { action: "setting", entity: "settings", label: "Mitgliederbeitrag", detail: changed.length ? `geändert: ${changed.join(", ")}` : "unverändert" });

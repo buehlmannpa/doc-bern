@@ -28,7 +28,7 @@ pass» → `Tests`).
 - **Öffnungszeiten Vertragshändler** (Desktop und Smartphone): Zeiten werden von der Händler-Seite gelesen (hier eine Testseite, `E2E_FAKE_HOURS=1`), "heute" in Schweizer Zeit,
   Sommer-/Winterzeiten ohne App-Änderung, Ersatzzeiten mit Hinweis bei Ausfall oder veränderter Seite, Betriebsferien (aktuell, kommend, vorbei).
 - **Mitgliederbeitrag** (Startseite und Admin → Beitrag): Karte mit CHF 98, Twint und Banküberweisung nur bei ausgefüllten Angaben,
-  Bereinigung ungültiger Eingaben, Zugriffsschutz, Eintrag im Protokoll.
+  Bereinigung ungültiger Eingaben, Zugriffsschutz, Eintrag im Protokoll, hervorgehobener Hinweis zu den Personalien (änderbar, abschaltbar).
 - **Funktionen** (Desktop und Smartphone): Kalender-Export (.ics-Inhalt, Google-Link), Hell/Dunkel/Automatisch mit
   Merken nach dem Neuladen, Kontrastwerte in beiden Modi, Startseite mit Event, News und Vorstand.
 
