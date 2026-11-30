@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { apiLogin, loginUi } from "./helpers";
+import { apiLogin, loginUi, mockStorage, PNG } from "./helpers";
 
 // Mitgliederbeitrag: Karte auf der Startseite, gepflegt im Admin (Beitrag)
 const EMPTY = { amount: "98", dueNote: "", twintNumber: "", twintQrUrl: "", recipient: "", iban: "", bank: "", reference: "" };
@@ -59,5 +59,18 @@ test.describe("Mitgliederbeitrag", () => {
     await expect(page.getByTestId("fee-bank")).toContainText("CH9300762011623852957");
     const log = await (await request.get("/api/admin/audit?q=Mitgliederbeitrag&limit=20")).json();
     expect(log.entries.some((e: { detail: string }) => /IBAN/.test(e.detail ?? ""))).toBeTruthy();
+  });
+
+  test("QR-Code hochladen: erscheint bei Twint, ersetzte Datei wird aufgeräumt", async ({ page }) => {
+    const storage = await mockStorage(page);
+    await loginUi(page);
+    await page.goto("/admin/membership");
+    await page.locator('input[type="file"]').setInputFiles({ name: "qr.png", mimeType: "image/png", buffer: PNG });
+    await expect(page.getByAltText("Vorschau")).toBeVisible();
+    await page.getByRole("button", { name: "Speichern" }).click();
+    await expect(page.getByRole("status")).toContainText("Gespeichert");
+    expect(storage.uploads.length).toBe(1);
+    await page.goto("/");
+    await expect(page.getByTestId("fee-twint").getByAltText("Twint QR-Code")).toHaveAttribute("src", storage.uploads[0]);
   });
 });

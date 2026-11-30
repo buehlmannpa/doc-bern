@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { isDbConfigured } from "@/lib/db";
 import { getMembership, saveMembership, cleanMembership } from "@/lib/membership";
 import { logAudit } from "@/lib/audit";
+import { deleteReplacedBlobs } from "@/lib/blob-cleanup";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +16,8 @@ export async function PUT(request: Request) {
     const next = cleanMembership(await request.json());
     const before = await getMembership();
     await saveMembership(next);
+    // Ersetztes oder entferntes QR-Bild aus dem Bildspeicher löschen
+    await deleteReplacedBlobs(before.twintQrUrl ? [before.twintQrUrl] : [], next.twintQrUrl ? [next.twintQrUrl] : []);
     const labels: Record<string, string> = {
       amount: "Betrag", dueNote: "Frist", twintNumber: "Twint-Nummer", twintQrUrl: "Twint-QR", recipient: "Empfänger", iban: "IBAN", bank: "Bank", reference: "Zahlungszweck",
     };

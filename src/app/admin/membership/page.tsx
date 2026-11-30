@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import AdminNav from "@/components/AdminNav";
+import ImageField from "@/components/ImageField";
+import { settleUploads } from "@/lib/upload-tracker";
 import type { Membership } from "@/lib/membership";
 
 const inputCls = "w-full px-3 py-2.5 rounded-xl text-sm outline-none bg-black/[0.04]";
@@ -9,7 +11,6 @@ const FIELDS: { key: keyof Membership; label: string; hint?: string }[] = [
   { key: "amount", label: "Betrag (CHF pro Jahr)" },
   { key: "dueNote", label: "Frist (optional)", hint: "z.B. «Fällig bis 31. Januar»" },
   { key: "twintNumber", label: "Twint-Nummer", hint: "Leer lassen, wenn Twint nicht angezeigt werden soll (auch ohne QR-Code)" },
-  { key: "twintQrUrl", label: "Twint-QR-Code (Bild-Adresse, optional)" },
   { key: "recipient", label: "Empfänger der Überweisung" },
   { key: "iban", label: "IBAN", hint: "Leer lassen, wenn keine Banküberweisung angezeigt werden soll" },
   { key: "bank", label: "Bank (optional)" },
@@ -31,7 +32,7 @@ export default function MembershipAdminPage() {
     setSaving(true); setMsg(""); setError("");
     const res = await fetch("/api/admin/membership", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(m) });
     setSaving(false);
-    if (res.ok) { setM((await res.json()).membership); setMsg("Gespeichert. Die Angaben sind auf der Startseite sichtbar."); }
+    if (res.ok) { const saved = (await res.json()).membership as Membership; setM(saved); await settleUploads(saved.twintQrUrl ? [saved.twintQrUrl] : []); setMsg("Gespeichert. Die Angaben sind auf der Startseite sichtbar."); }
     else setError((await res.json().catch(() => ({}))).error || "Speichern fehlgeschlagen");
   }
 
@@ -51,6 +52,11 @@ export default function MembershipAdminPage() {
               {f.hint && <span className="text-[11px]" style={{ color: "var(--text-secondary)" }}>{f.hint}</span>}
             </label>
           ))}
+          <div>
+            <span className="text-xs font-semibold block mb-1">Twint-QR-Code (Bild, optional)</span>
+            {/* Hohe Qualität, damit der Code scannbar bleibt */}
+            <ImageField value={m.twintQrUrl} onChange={(u) => setM({ ...m, twintQrUrl: u || "" })} maxEdge={800} targetKb={300} minQuality={0.85} />
+          </div>
           {error && <p className="text-sm" style={{ color: "#ff3b30" }} role="alert">{error}</p>}
           {msg && <p className="text-sm" style={{ color: "var(--accent-text)" }} role="status">{msg}</p>}
           <button onClick={save} disabled={saving} className="px-4 py-2 rounded-xl text-sm font-semibold disabled:opacity-50"
