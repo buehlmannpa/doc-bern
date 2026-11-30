@@ -782,6 +782,7 @@ export async function isImageStillUsed(url: string): Promise<boolean> {
     SELECT 1 FROM news WHERE image_url = ${url} OR blocks::text LIKE ${like}
     UNION ALL SELECT 1 FROM events WHERE image_url = ${url} OR blocks::text LIKE ${like}
     UNION ALL SELECT 1 FROM board_members WHERE image_url = ${url}
+    UNION ALL SELECT 1 FROM app_settings WHERE key = 'membership' AND value LIKE ${like}
     LIMIT 1;`;
   return res.rows.length > 0;
 }
