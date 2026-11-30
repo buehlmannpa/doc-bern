@@ -1,0 +1,27 @@
+import { NextResponse } from "next/server";
+import { isDbConfigured } from "@/lib/db";
+import { getMembership, saveMembership, cleanMembership } from "@/lib/membership";
+import { logAudit } from "@/lib/audit";
+
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  return NextResponse.json({ membership: await getMembership() });
+}
+
+export async function PUT(request: Request) {
+  if (!isDbConfigured()) return NextResponse.json({ error: "Keine Datenbank verbunden." }, { status: 503 });
+  try {
+    const next = cleanMembership(await request.json());
+    const before = await getMembership();
+    await saveMembership(next);
+    const labels: Record<string, string> = {
+      amount: "Betrag", dueNote: "Frist", twintNumber: "Twint-Nummer", twintQrUrl: "Twint-QR", recipient: "Empfänger", iban: "IBAN", bank: "Bank", reference: "Zahlungszweck",
+    };
+    const changed = (Object.keys(labels) as (keyof typeof next)[]).filter((k) => before[k] !== next[k]).map((k) => labels[k]);
+    await logAudit(request, { action: "setting", entity: "settings", label: "Mitgliederbeitrag", detail: changed.length ? `geändert: ${changed.join(", ")}` : "unverändert" });
+    return NextResponse.json({ membership: next });
+  } catch (e) {
+    return NextResponse.json({ error: `Speichern fehlgeschlagen: ${(e as Error).message}` }, { status: 500 });
+  }
+}
