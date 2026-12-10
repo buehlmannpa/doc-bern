@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { verifyLogin } from "@/lib/db";
 import { logAudit } from "@/lib/audit";
-import { COOKIE_NAME, makeSessionToken, normalizeUsername } from "@/lib/auth";
+import { COOKIE_NAME, ABSOLUTE_MS, makeSessionToken, normalizeUsername } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 24 * 30,
+    maxAge: Math.floor(ABSOLUTE_MS / 1000),
   });
   return res;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 
@@ -10,6 +10,8 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
+  useEffect(() => { setTimedOut(new URLSearchParams(window.location.search).get("timeout") === "1"); }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -63,6 +65,11 @@ export default function AdminLoginPage() {
           className="w-full px-4 py-3 rounded-xl text-sm mb-3 outline-none"
           style={{ background: "var(--field-bg)" }}
         />
+        {timedOut && !error && (
+          <p className="text-sm mb-3 font-semibold" role="status" data-testid="timeout-notice" style={{ color: "#b26a00" }}>
+            Aus Sicherheitsgründen wurdest du wegen Inaktivität abgemeldet. Bitte melde dich erneut an.
+          </p>
+        )}
         {error && (
           <p className="text-xs mb-3 text-center" style={{ color: "#ff3b30" }}>
             {error}
