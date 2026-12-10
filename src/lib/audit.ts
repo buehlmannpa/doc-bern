@@ -108,7 +108,7 @@ export async function logAudit(request: Request | null, input: AuditInput): Prom
     const ip = clientIp(request);
     // Wiederholte Fehlversuche derselben Person von derselben Adresse nur einmal pro 10 Minuten festhalten (Platz sparen)
     if (input.action === "login_failed") {
-      const key = `${ip}|${(input.label ?? "").toLowerCase()}`;
+      const key = `${ip}|${(input.label ?? "").toLowerCase()}|${input.detail ?? ""}`; // Sperre (mit Detail) wird getrennt von normalen Fehlversuchen erfasst
       const last = failedSeen.get(key) ?? 0;
       if (Date.now() - last < 10 * 60 * 1000) return;
       failedSeen.set(key, Date.now());

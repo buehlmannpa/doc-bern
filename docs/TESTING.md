@@ -31,6 +31,8 @@ pass» → `Tests`).
   Bereinigung ungültiger Eingaben, Zugriffsschutz, Eintrag im Protokoll, hervorgehobener Hinweis zu den Personalien (änderbar, abschaltbar).
 - **Sitzung** (Admin): automatische Abmeldung nach 30 Min. Inaktivität (Server und Browser, mit Warnung), Verlängerung bei Aktivität,
   absolute Höchstdauer 12 Std., verfälschte/alte/fremde Cookies abgelehnt, Hinweis auf der Anmeldeseite, Protokoll-Eintrag.
+- **Sicherheit**: Sperre nach Fehlversuchen (Person+Adresse, Adresse, Rücksetzen bei Erfolg, Protokoll), scrypt-Passwort-Hash inkl. Umstellung alter Hashes,
+  Mindestlänge Passwort, Sicherheits-Header und keine Verstösse der Content-Security-Policy auf Mitglieder- und Admin-Seiten.
 - **Funktionen** (Desktop und Smartphone): Kalender-Export (.ics-Inhalt, Google-Link), Hell/Dunkel/Automatisch mit
   Merken nach dem Neuladen, Kontrastwerte in beiden Modi, Startseite mit Event, News und Vorstand.
 
