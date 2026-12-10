@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { apiLogin, loginUi, mockStorage, PNG } from "./helpers";
 
 // Mitgliederbeitrag: Karte auf der Startseite, gepflegt im Admin (Beitrag)
-const EMPTY = { amount: "98", dueNote: "", twintNumber: "", twintQrUrl: "", recipient: "", iban: "", bank: "", reference: "" };
+const EMPTY = { amount: "98", dueNote: "", twintNumber: "", twintQrUrl: "", recipient: "", iban: "", bank: "", reference: "", notice: "Wichtig: Bitte gib bei der Zahlung unbedingt deine Personalien an." };
 
 test.describe("Mitgliederbeitrag", () => {
   test.beforeEach(async ({ request }) => {
@@ -72,5 +72,16 @@ test.describe("Mitgliederbeitrag", () => {
     expect(storage.uploads.length).toBe(1);
     await page.goto("/");
     await expect(page.getByTestId("fee-twint").getByAltText("Twint QR-Code")).toHaveAttribute("src", storage.uploads[0]);
+  });
+
+  test("Hinweis zu den Personalien ist hervorgehoben, änderbar und abschaltbar", async ({ page, request }) => {
+    await page.goto("/");
+    await expect(page.getByTestId("fee-notice")).toContainText("Personalien");
+    await request.put("/api/admin/membership", { data: { ...EMPTY, notice: "Bitte Name und Adresse angeben" } });
+    await page.goto("/");
+    await expect(page.getByTestId("fee-notice")).toHaveText("Bitte Name und Adresse angeben");
+    await request.put("/api/admin/membership", { data: { ...EMPTY, notice: "" } });
+    await page.goto("/");
+    await expect(page.getByTestId("fee-notice")).toHaveCount(0);
   });
 });

@@ -10,10 +10,12 @@ export type Membership = {
   iban: string;
   bank: string; // optional
   reference: string; // Zahlungszweck
+  notice: string; // Wichtiger Hinweis an die Mitglieder (leer = kein Hinweis)
 };
 
 export const EMPTY_MEMBERSHIP: Membership = {
   amount: "98", dueNote: "", twintNumber: "", twintQrUrl: "", recipient: "", iban: "", bank: "", reference: "",
+  notice: "Wichtig: Bitte gib bei der Zahlung unbedingt deine Personalien an (Vor- und Nachname, Adresse), damit wir deine Zahlung zuordnen können. Das gilt auch bei Twint, zum Beispiel in der Mitteilung.",
 };
 
 const clip = (v: unknown, n: number) => (typeof v === "string" ? v.trim().slice(0, n) : "");
@@ -31,6 +33,7 @@ export function cleanMembership(raw: unknown): Membership {
     iban: clip(r.iban, 40).toUpperCase(),
     bank: clip(r.bank, 100),
     reference: clip(r.reference, 100),
+    notice: typeof r.notice === "string" ? clip(r.notice, 400) : EMPTY_MEMBERSHIP.notice,
   };
 }
 
