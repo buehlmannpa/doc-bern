@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import IdleLogout from "@/components/IdleLogout";
 
 type Me = { username: string; name: string; role: "superadmin" | "admin" } | null;
 
@@ -31,6 +32,7 @@ export default function AdminNav() {
     { href: "/admin/actions", label: "Rabattaktion" },
     { href: "/admin/partners", label: "Partner" },
     { href: "/admin/board", label: "Vorstand" },
+    { href: "/admin/membership", label: "Beitrag" },
     ...(me?.role === "superadmin"
       ? [{ href: "/admin/users", label: "Benutzer" }, { href: "/admin/images", label: "Bilder" }, { href: "/admin/log", label: "Protokoll" }]
       : []),
@@ -38,6 +40,7 @@ export default function AdminNav() {
 
   return (
     <div className="mb-5">
+      <IdleLogout />
       <div className="glass-card p-2 flex items-center gap-1 flex-wrap">
         {links.map((l) => {
           const active = pathname === l.href;
