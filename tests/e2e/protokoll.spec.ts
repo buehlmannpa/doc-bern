@@ -28,10 +28,10 @@ async function db<T>(fn: (c: pg.Client) => Promise<T>): Promise<T> {
 
 async function newAdmin(request: APIRequestContext, playwright: { request: { newContext: (o: object) => Promise<APIRequestContext> } }, role: "admin" | "superadmin" = "admin") {
   const username = `u${Date.now().toString(36)}${Math.floor(Math.random() * 1000)}`;
-  const res = await request.post("/api/admin/users", { data: { username, name: "Test", role, password: "pw-12345" } });
+  const res = await request.post("/api/admin/users", { data: { username, name: "Test", role, password: "pw-1234567890" } });
   expect(res.status()).toBe(200);
   const ctx = await playwright.request.newContext({ baseURL: "http://localhost:3100" });
-  expect((await ctx.post("/api/auth/login", { data: { username, password: "pw-12345" } })).status()).toBe(200);
+  expect((await ctx.post("/api/auth/login", { data: { username, password: "pw-1234567890" } })).status()).toBe(200);
   return { username, ctx };
 }
 
@@ -47,7 +47,7 @@ test.describe("Protokoll", () => {
       // Normaler Admin sieht im Menü und auf der Übersicht keinen Eintrag «Protokoll»
       await page.goto("/admin/login");
       await page.getByPlaceholder("Benutzername").fill(username);
-      await page.getByPlaceholder("Passwort").fill("pw-12345");
+      await page.getByPlaceholder("Passwort").fill("pw-1234567890");
       await page.getByRole("button", { name: /Anmelden|Login/i }).click();
       await expect(page.getByText("Wähle einen Bereich")).toBeVisible();
       await expect(page.locator('a[href="/admin/log"]')).toHaveCount(0);
@@ -68,7 +68,7 @@ test.describe("Protokoll", () => {
       // Anmeldung im Browser: Gerät wird erkannt
       await page.goto("/admin/login");
       await page.getByPlaceholder("Benutzername").fill(username);
-      await page.getByPlaceholder("Passwort").fill("pw-12345");
+      await page.getByPlaceholder("Passwort").fill("pw-1234567890");
       await page.getByRole("button", { name: /Anmelden|Login/i }).click();
       await page.waitForURL((u) => !u.pathname.includes("/admin/login"));
       const logins = (await find(request, username)).filter((e) => e.action === "login" && e.actor === username);

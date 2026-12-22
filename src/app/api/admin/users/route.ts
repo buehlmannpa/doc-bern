@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { passwordProblem } from "@/lib/password";
 import { getAdminUsers, createAdminUser, updateAdminUser, deleteAdminUser, getAdminUserSnapshot } from "@/lib/db";
 import { logAudit } from "@/lib/audit";
 import { requireSuperadmin } from "@/lib/session";
@@ -32,6 +33,8 @@ export async function POST(request: Request) {
     const username = normalizeUsername(String(b.username || ""));
     if (!username) return NextResponse.json({ error: "Benutzername erforderlich." }, { status: 400 });
     if (!b.password) return NextResponse.json({ error: "Passwort erforderlich." }, { status: 400 });
+    const weak = passwordProblem(String(b.password));
+    if (weak) return NextResponse.json({ error: weak }, { status: 400 });
     await createAdminUser({ username, name: String(b.name || ""), role: role(b.role), password: String(b.password) });
     await logAudit(request, { action: "create", entity: "user", id: username, label: username, detail: `Rolle: ${ROLE_LABEL[role(b.role)]}` });
     return NextResponse.json({ ok: true });
@@ -48,6 +51,10 @@ export async function PUT(request: Request) {
     const b = await request.json();
     const username = normalizeUsername(String(b.username || ""));
     if (!username) return NextResponse.json({ error: "Benutzername erforderlich." }, { status: 400 });
+    if (b.password) {
+      const weak = passwordProblem(String(b.password));
+      if (weak) return NextResponse.json({ error: weak }, { status: 400 });
+    }
     const snap = await getAdminUserSnapshot(username);
     await updateAdminUser(username, {
       name: b.name !== undefined ? String(b.name) : undefined,

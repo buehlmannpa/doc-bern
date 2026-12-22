@@ -48,10 +48,10 @@ test.describe("Bilder verkleinern", () => {
     expect((await request.get("/api/admin/optimize-images")).status()).toBe(401);
     await apiLogin(request);
     const username = `normal${Date.now().toString(36)}`;
-    expect((await request.post("/api/admin/users", { data: { username, name: "Normal", role: "admin", password: "pw-12345" } })).status()).toBe(200);
+    expect((await request.post("/api/admin/users", { data: { username, name: "Normal", role: "admin", password: "pw-1234567890" } })).status()).toBe(200);
     const other = await playwright.request.newContext({ baseURL: "http://localhost:3100" });
     try {
-      expect((await other.post("/api/auth/login", { data: { username, password: "pw-12345" } })).status()).toBe(200);
+      expect((await other.post("/api/auth/login", { data: { username, password: "pw-1234567890" } })).status()).toBe(200);
       expect((await other.get("/api/admin/optimize-images")).status()).toBe(403);
       expect((await other.post("/api/admin/optimize-images", { data: { url: BASE + "x" } })).status()).toBe(403);
     } finally {

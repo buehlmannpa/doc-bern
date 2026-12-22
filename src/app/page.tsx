@@ -6,6 +6,8 @@ import { toNewsListItem, toEventListItem } from "@/lib/blocks";
 import { lastDay, zurichToday } from "@/lib/event-dates";
 import { getHostettlerHours, isClosureToday } from "@/lib/hostettler-hours";
 import type { EventListItem, NewsListItem } from "@/lib/types";
+import MembershipFeeCard from "@/components/MembershipFeeCard";
+import { getMembership } from "@/lib/membership";
 import { board, boardIntro, hostettlerInfo, membershipUrl } from "@/data/content";
 import BoardMemberCard from "@/components/BoardMemberCard";
 
@@ -58,6 +60,7 @@ export default async function Home() {
   const todayName = new Date().toLocaleDateString("de-CH", { weekday: "long", timeZone: "Europe/Zurich" });
   // Aktuelle Zeiten von hostettler-moto.ch (Jahreszeit, Feiertage, Betriebsferien)
   const hours = await getHostettlerHours();
+  const membership = await getMembership();
   const closedToday = isClosureToday(hours.closure, today);
   const asToday = (h: { day: string; time: string } | undefined) => (h && closedToday ? { ...h, time: "Betriebsferien" } : h);
   const todayShop = asToday(hours.shop.find((h) => h.day === todayName));
@@ -241,6 +244,8 @@ export default async function Home() {
         </span>
       </a>
       </div>
+
+      <MembershipFeeCard m={membership} />
     </div>
   );
 }

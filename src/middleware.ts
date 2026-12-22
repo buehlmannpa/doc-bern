@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { COOKIE_NAME, isValidSession } from "./lib/auth";
+import { COOKIE_NAME, ABSOLUTE_MS, isValidSession, refreshedSessionToken } from "./lib/auth";
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -18,14 +18,26 @@ export async function middleware(request: NextRequest) {
     (pathname.startsWith("/api/admin") && pathname !== "/api/admin/upload");
 
   if (needsAuth) {
-    const valid = await isValidSession(request.cookies.get(COOKIE_NAME)?.value);
+    const cookie = request.cookies.get(COOKIE_NAME)?.value;
+    const valid = await isValidSession(cookie);
     if (!valid) {
       if (pathname.startsWith("/api/")) {
         return NextResponse.json({ error: "Nicht autorisiert" }, { status: 401 });
       }
       const url = request.nextUrl.clone();
       url.pathname = "/admin/login";
-      return NextResponse.redirect(url);
+      const res = NextResponse.redirect(url);
+      if (cookie) res.cookies.set(COOKIE_NAME, "", { path: "/", maxAge: 0 }); // abgelaufenes Cookie entfernen
+      return res;
+    }
+    // Aktivität verlängert die Sitzung (gleitende Inaktivitäts-Frist), die absolute Höchstdauer bleibt
+    const refreshed = await refreshedSessionToken(cookie);
+    if (refreshed) {
+      const res = NextResponse.next({ request: { headers: requestHeaders } });
+      res.cookies.set(COOKIE_NAME, refreshed, {
+        httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: Math.floor(ABSOLUTE_MS / 1000),
+      });
+      return res;
     }
   }
 

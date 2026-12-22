@@ -27,6 +27,14 @@ pass» → `Tests`).
   (Person, Bereich, Aktion, Text, Zeitraum, Nur Wichtiges), Blättern, Logrotate nach 3 Monaten, Oberfläche.
 - **Öffnungszeiten Vertragshändler** (Desktop und Smartphone): Zeiten werden von der Händler-Seite gelesen (hier eine Testseite, `E2E_FAKE_HOURS=1`), "heute" in Schweizer Zeit,
   Sommer-/Winterzeiten ohne App-Änderung, Ersatzzeiten mit Hinweis bei Ausfall oder veränderter Seite, Betriebsferien (aktuell, kommend, vorbei).
+- **Mitgliederbeitrag** (Startseite und Admin → Beitrag): Karte mit CHF 98, Twint und Banküberweisung nur bei ausgefüllten Angaben, Adresse des Empfängers,
+  Bereinigung ungültiger Eingaben, Zugriffsschutz, Eintrag im Protokoll, hervorgehobener Hinweis zu den Personalien (änderbar, abschaltbar).
+- **Sitzung** (Admin): automatische Abmeldung nach 30 Min. Inaktivität (Server und Browser, mit Warnung), Verlängerung bei Aktivität,
+  absolute Höchstdauer 12 Std., verfälschte/alte/fremde Cookies abgelehnt, Hinweis auf der Anmeldeseite, Protokoll-Eintrag.
+- **Zugriff gelöschter Admins**: sofort kein Zugriff mehr auf irgendeine Admin-Schnittstelle, auch mit laufender Anmeldung (die Liste
+  wird aus dem Code gelesen, neue Schnittstellen ohne Prüfung fallen auf), neu angelegter gleicher Benutzername, Herabstufung.
+- **Sicherheit**: Sperre nach Fehlversuchen (Person+Adresse, Adresse, Rücksetzen bei Erfolg, Protokoll), scrypt-Passwort-Hash inkl. Umstellung alter Hashes,
+  Mindestlänge Passwort, Sicherheits-Header und keine Verstösse der Content-Security-Policy auf Mitglieder- und Admin-Seiten.
 - **Funktionen** (Desktop und Smartphone): Kalender-Export (.ics-Inhalt, Google-Link), Hell/Dunkel/Automatisch mit
   Merken nach dem Neuladen, Kontrastwerte in beiden Modi, Startseite mit Event, News und Vorstand.
 
