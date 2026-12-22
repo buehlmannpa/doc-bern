@@ -4,7 +4,8 @@ import type { EventItem, EventListItem, EventDetail, NewsItem, NewsListItem, New
 import { seedEvents, seedNews, demoNewsWithBlocks } from "./seed";
 import { toNewsListItem, toEventListItem, collectImageUrls } from "./blocks";
 import { partners as seedPartners, board as seedBoard } from "@/data/content";
-import { hashPassword, type AdminRole } from "./auth";
+import type { AdminRole } from "./auth";
+import { hashPasswordSecure, verifyPassword, dummyVerify } from "./password";
 
 export type AdminUser = { username: string; name: string; role: AdminRole };
 
@@ -182,7 +183,7 @@ async function ensureSchema() {
   // Super-Admins patrick & luca initial mit dem bisherigen Admin-Passwort anlegen
   const au = await sql`SELECT COUNT(*)::int AS c FROM admin_users;`;
   if (au.rows[0].c === 0 && process.env.ADMIN_PASSWORD) {
-    const h = await hashPassword(process.env.ADMIN_PASSWORD);
+    const h = await hashPasswordSecure(process.env.ADMIN_PASSWORD);
     await sql`INSERT INTO admin_users (username, password_hash, role, name) VALUES ('patrick', ${h}, 'superadmin', 'Patrick');`;
     await sql`INSERT INTO admin_users (username, password_hash, role, name) VALUES ('luca', ${h}, 'superadmin', 'Luca');`;
   }
@@ -1013,9 +1014,13 @@ export async function verifyLogin(username: string, password: string): Promise<A
   // Admin-Benutzer an). Danach greift readQuery als Selbstheilung.
   await ensureSchema();
   const { rows } = await readQuery(() => sql`SELECT * FROM admin_users WHERE username = ${username};`);
-  if (rows.length === 0) return null;
-  const h = await hashPassword(password);
-  if (h !== rows[0].password_hash) return null;
+  if (rows.length === 0) { await dummyVerify(password); return null; }
+  const check = await verifyPassword(password, String(rows[0].password_hash));
+  if (!check.ok) return null;
+  // Altes (schwaches) Hash-Format beim erfolgreichen Login durch das sichere ersetzen
+  if (check.upgrade) {
+    try { await sql`UPDATE admin_users SET password_hash = ${await hashPasswordSecure(password)} WHERE username = ${username};`; } catch { /* beim nächsten Login erneut */ }
+  }
   return { username: rows[0].username, name: rows[0].name || "", role: rows[0].role as AdminRole };
 }
 
@@ -1039,7 +1044,7 @@ export async function createAdminUser(input: {
   await ensureSchema();
   const exists = await sql`SELECT 1 FROM admin_users WHERE username = ${input.username};`;
   if (exists.rows.length > 0) throw new Error("Benutzername bereits vergeben.");
-  const h = await hashPassword(input.password);
+  const h = await hashPasswordSecure(input.password);
   await sql`
     INSERT INTO admin_users (username, password_hash, role, name)
     VALUES (${input.username}, ${h}, ${input.role}, ${input.name});
@@ -1058,7 +1063,7 @@ export async function updateAdminUser(
     await sql`UPDATE admin_users SET role = ${input.role} WHERE username = ${username};`;
   }
   if (input.password) {
-    const h = await hashPassword(input.password);
+    const h = await hashPasswordSecure(input.password);
     await sql`UPDATE admin_users SET password_hash = ${h} WHERE username = ${username};`;
   }
 }

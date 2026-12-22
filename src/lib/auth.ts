@@ -5,7 +5,12 @@ export const COOKIE_NAME = "doc_admin_session";
 
 export type AdminRole = "superadmin" | "admin";
 
+let warned = false;
 function secret(): string {
+  if (!process.env.SESSION_SECRET && process.env.NODE_ENV === "production" && !warned) {
+    warned = true;
+    console.error("SICHERHEIT: SESSION_SECRET fehlt. Es wird ein bekannter Ersatzwert verwendet, Sitzungen können gefälscht werden. Bitte in Vercel setzen.");
+  }
   return process.env.SESSION_SECRET || "doc-bern-club-secret";
 }
 
