@@ -11,11 +11,13 @@ const FIELDS: { key: keyof Membership; label: string; hint?: string }[] = [
   { key: "amount", label: "Betrag (CHF pro Jahr)" },
   { key: "dueNote", label: "Frist (optional)", hint: "z.B. «Fällig bis 31. Januar»" },
   { key: "twintNumber", label: "Twint-Nummer", hint: "Leer lassen, wenn Twint nicht angezeigt werden soll (auch ohne QR-Code)" },
-  { key: "recipient", label: "Empfänger der Überweisung" },
   { key: "iban", label: "IBAN", hint: "Leer lassen, wenn keine Banküberweisung angezeigt werden soll" },
+  { key: "recipient", label: "Empfänger der Überweisung", hint: "Kontoinhaber, genau wie bei der Bank eingetragen" },
+  { key: "street", label: "Adresse des Empfängers: Strasse und Nr." },
+  { key: "city", label: "Adresse des Empfängers: PLZ und Ort" },
   { key: "bank", label: "Bank (optional)" },
-  { key: "notice", label: "Wichtiger Hinweis an die Mitglieder", hint: "Wird auf der Startseite hervorgehoben. Leer lassen, um keinen Hinweis zu zeigen" },
   { key: "reference", label: "Zahlungszweck", hint: "z.B. «Mitgliederbeitrag 2027, Vor- und Nachname»" },
+  { key: "notice", label: "Wichtiger Hinweis an die Mitglieder", hint: "Wird auf der Startseite hervorgehoben. Leer lassen, um keinen Hinweis zu zeigen" },
 ];
 
 export default function MembershipAdminPage() {
@@ -36,6 +38,11 @@ export default function MembershipAdminPage() {
     if (res.ok) { const saved = (await res.json()).membership as Membership; setM(saved); await settleUploads(saved.twintQrUrl ? [saved.twintQrUrl] : []); setMsg("Gespeichert. Die Angaben sind auf der Startseite sichtbar."); }
     else setError((await res.json().catch(() => ({}))).error || "Speichern fehlgeschlagen");
   }
+
+  // Ohne Name und Adresse des Empfängers nehmen viele Banken die Überweisung nicht an
+  const missing = m?.iban.trim()
+    ? [!m.recipient.trim() && "Empfänger", !m.street.trim() && "Strasse und Nr.", !m.city.trim() && "PLZ und Ort"].filter(Boolean)
+    : [];
 
   return (
     <div>
@@ -58,6 +65,11 @@ export default function MembershipAdminPage() {
             {/* Hohe Qualität, damit der Code scannbar bleibt */}
             <ImageField value={m.twintQrUrl} onChange={(u) => setM({ ...m, twintQrUrl: u || "" })} maxEdge={800} targetKb={300} minQuality={0.85} />
           </div>
+          {missing.length > 0 && (
+            <p className="text-sm font-semibold rounded-xl p-3" data-testid="bank-incomplete" style={{ background: "rgba(255,149,0,0.12)", color: "#b26a00" }}>
+              Für die Banküberweisung fehlt noch: {missing.join(", ")}. Ohne diese Angaben klappt die Überweisung bei vielen Banken nicht.
+            </p>
+          )}
           {error && <p className="text-sm" style={{ color: "#ff3b30" }} role="alert">{error}</p>}
           {msg && <p className="text-sm" style={{ color: "var(--accent-text)" }} role="status">{msg}</p>}
           <button onClick={save} disabled={saving} className="px-4 py-2 rounded-xl text-sm font-semibold disabled:opacity-50"

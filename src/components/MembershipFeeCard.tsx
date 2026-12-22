@@ -51,7 +51,9 @@ export default function MembershipFeeCard({ m }: { m: Membership }) {
             <h3 className="font-semibold text-sm mb-1">Banküberweisung</h3>
             <Row label="IBAN" value={m.iban} />
             {m.recipient && <Row label="Empfänger" value={m.recipient} />}
-            {m.bank && <p className="text-xs" style={{ color: "var(--text-secondary)" }}>{m.bank}</p>}
+            {m.street && <Row label="Strasse und Nr." value={m.street} />}
+            {m.city && <Row label="PLZ und Ort" value={m.city} />}
+            {m.bank && <p className="text-xs py-1.5" style={{ color: "var(--text-secondary)" }}>Bank: {m.bank}</p>}
             {m.reference && <Row label="Zahlungszweck" value={m.reference} />}
           </div>
         )}
