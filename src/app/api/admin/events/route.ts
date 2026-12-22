@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createEvent, getAdminEvents, getAdminEventsOfYear, getAdminPastYears, updateEvent, deleteEvent, isDbConfigured } from "@/lib/db";
 import { zurichToday } from "@/lib/event-dates";
-import { currentUsername } from "@/lib/session";
+import { currentUsername, denyUnlessAdmin } from "@/lib/session";
 import type { EventItem, NewsBlock } from "@/lib/types";
 import { blocksToPlainText, collectImageUrls, parseBlocks } from "@/lib/blocks";
 import { deleteUnusedBlobs, deleteReplacedBlobs } from "@/lib/blob-cleanup";
@@ -26,6 +26,8 @@ function parseEndDate(date: string, raw: unknown): { endDate: string | null } | 
 // Ohne Parameter: Entwürfe und Events ab dem aktuellen Jahr, dazu die Liste früherer Jahre (nur Jahr und Anzahl).
 // Mit ?year=YYYY: die Events dieses früheren Jahres (wird beim Aufklappen geladen).
 export async function GET(request: Request) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
   try {
     const yearStart = `${zurichToday().slice(0, 4)}-01-01`;
     const rawYear = new URL(request.url).searchParams.get("year");
@@ -47,6 +49,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
   if (!isDbConfigured()) {
     return NextResponse.json(
       { error: "Keine Datenbank verbunden. Bitte Vercel Postgres verbinden und neu deployen." },
@@ -95,6 +99,8 @@ export async function POST(request: Request) {
 
 // Bearbeiten – id kommt im Body (dynamische [id]-Route wird auf Vercel umgangen)
 export async function PUT(request: Request) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
   try {
     const body = (await request.json()) as (Omit<EventItem, "id"> & { id?: string });
     if (!body.id) {
@@ -140,6 +146,8 @@ export async function PUT(request: Request) {
 
 // Löschen – id als Query-Parameter (?id=...)
 export async function DELETE(request: Request) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
   try {
     const id = new URL(request.url).searchParams.get("id");
     if (!id) {

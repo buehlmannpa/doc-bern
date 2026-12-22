@@ -1029,10 +1029,11 @@ export async function getAdminUsers(): Promise<AdminUser[]> {
   return rows.map((r) => ({ username: r.username, name: r.name || "", role: r.role as AdminRole }));
 }
 
-export async function getAdminRole(username: string): Promise<AdminRole | null> {
+// Rolle und Anlagedatum (ms) eines Admin-Kontos. null = Konto gibt es nicht (mehr).
+export async function getAdminAccount(username: string): Promise<{ role: AdminRole; createdAt: number } | null> {
   if (!isDbConfigured()) return null;
-  const { rows } = await readQuery(() => sql`SELECT role FROM admin_users WHERE username = ${username};`);
-  return rows.length ? (rows[0].role as AdminRole) : null;
+  const { rows } = await readQuery(() => sql`SELECT role, created_at FROM admin_users WHERE username = ${username};`);
+  return rows.length ? { role: rows[0].role as AdminRole, createdAt: new Date(rows[0].created_at).getTime() } : null;
 }
 
 export async function createAdminUser(input: {

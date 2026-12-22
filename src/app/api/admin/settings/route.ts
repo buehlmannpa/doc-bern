@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
+import { denyUnlessAdmin } from "@/lib/session";
 import { getMaintenance, setMaintenance, isDbConfigured } from "@/lib/db";
 import { logAudit } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
   try {
     const maintenance = await getMaintenance();
     return NextResponse.json({ maintenance });
@@ -14,6 +17,8 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
   if (!isDbConfigured()) {
     return NextResponse.json(
       { error: "Keine Datenbank verbunden. Bitte Vercel Postgres verbinden und neu deployen." },
