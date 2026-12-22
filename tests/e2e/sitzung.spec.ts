@@ -1,5 +1,6 @@
 import { test, expect, type APIRequestContext } from "@playwright/test";
 import { createHmac } from "node:crypto";
+import pg from "pg";
 import { ADMIN, loginUi } from "./helpers";
 
 // Sitzung: automatische Abmeldung bei Inaktivität (30 Min.), absolute Höchstdauer (12 Std.), Cookie-Schutz.
@@ -14,6 +15,16 @@ const ctx = async (playwright: { request: { newContext: (o: object) => Promise<A
   playwright.request.newContext({ baseURL: "http://localhost:3100", extraHTTPHeaders: cookie ? { cookie: `doc_admin_session=${cookie}` } : {} });
 
 test.describe("Sitzung und automatische Abmeldung", () => {
+  // Die Test-Datenbank ist frisch, das Konto also erst Sekunden alt. Anmeldungen von vor der Anlage des Kontos sind
+  // ungültig (siehe admin-zugriff.spec.ts). Für die Zeitfälle hier muss das Konto darum älter sein.
+  test.beforeAll(async ({ request }) => {
+    await request.post("/api/auth/login", { data: ADMIN }); // legt Tabellen und Konten an
+    const c = new pg.Client({ connectionString: process.env.POSTGRES_URL || "postgres://postgres:postgres@localhost:5432/doc_test" });
+    await c.connect();
+    await c.query("UPDATE admin_users SET created_at = now() - interval '2 days' WHERE username = 'patrick'");
+    await c.end();
+  });
+
   test("Selbst gebautes, frisches Cookie ist gültig (Prüfung der Testhilfe)", async ({ playwright }) => {
     const now = Date.now();
     const api = await ctx(playwright, token(now, now));

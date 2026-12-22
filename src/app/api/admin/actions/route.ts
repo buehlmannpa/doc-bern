@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { denyUnlessAdmin } from "@/lib/session";
 import { createAction, getActions, updateAction, deleteAction, isDbConfigured } from "@/lib/db";
 import type { ActionItem } from "@/lib/types";
 import { logAudit, auditDiff } from "@/lib/audit";
@@ -7,6 +8,8 @@ import { getAuditSnapshot } from "@/lib/db";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
   try {
     const actions = await getActions(4); // nur die letzten 4 im Admin anzeigen
     return NextResponse.json({ actions });
@@ -16,6 +19,8 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
   if (!isDbConfigured()) {
     return NextResponse.json(
       { error: "Keine Datenbank verbunden. Bitte Vercel Postgres verbinden und neu deployen." },
@@ -41,6 +46,8 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
   try {
     const body = (await request.json()) as (Omit<ActionItem, "id" | "createdAt"> & { id?: string });
     if (!body.id) {
@@ -61,6 +68,8 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
   try {
     const id = new URL(request.url).searchParams.get("id");
     if (!id) {

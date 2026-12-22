@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { denyUnlessAdmin } from "@/lib/session";
 import { isDbConfigured } from "@/lib/db";
 import { getMembership, saveMembership, cleanMembership } from "@/lib/membership";
 import { logAudit } from "@/lib/audit";
@@ -7,10 +8,14 @@ import { deleteReplacedBlobs } from "@/lib/blob-cleanup";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
   return NextResponse.json({ membership: await getMembership() });
 }
 
 export async function PUT(request: Request) {
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
   if (!isDbConfigured()) return NextResponse.json({ error: "Keine Datenbank verbunden." }, { status: 503 });
   try {
     const next = cleanMembership(await request.json());

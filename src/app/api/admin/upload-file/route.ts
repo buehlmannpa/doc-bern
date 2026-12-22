@@ -1,7 +1,6 @@
 import { put } from "@vercel/blob";
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { COOKIE_NAME, isValidSession } from "@/lib/auth";
+import { denyUnlessAdmin } from "@/lib/session";
 import { findBlobTokenEntry } from "@/lib/blob-token";
 
 export const dynamic = "force-dynamic";
@@ -17,10 +16,8 @@ const TYPES: Record<string, string> = {
 };
 
 export async function POST(request: Request): Promise<NextResponse> {
-  const store = await cookies();
-  if (!(await isValidSession(store.get(COOKIE_NAME)?.value))) {
-    return NextResponse.json({ error: "Nicht autorisiert – bitte im Admin-Bereich anmelden." }, { status: 401 });
-  }
+  const denied = await denyUnlessAdmin();
+  if (denied) return denied;
   const entry = findBlobTokenEntry();
   const token = entry?.value;
   if (!token) {

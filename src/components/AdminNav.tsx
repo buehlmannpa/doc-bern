@@ -14,10 +14,18 @@ export default function AdminNav() {
 
   useEffect(() => {
     fetch("/api/admin/me")
-      .then((r) => r.json())
-      .then((d) => setMe(d.user ?? null))
+      .then(async (r) => {
+        // Anmeldung nicht mehr gültig (z. B. Konto gelöscht): Cookie entfernen und zur Anmeldung
+        if (r.status === 401) {
+          await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+          router.push("/admin/login");
+          router.refresh();
+          return;
+        }
+        setMe((await r.json()).user ?? null);
+      })
       .catch(() => setMe(null));
-  }, []);
+  }, [router]);
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });

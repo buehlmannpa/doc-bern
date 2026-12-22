@@ -1,7 +1,6 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { COOKIE_NAME, isValidSession } from "@/lib/auth";
+import { currentUser } from "@/lib/session";
 import { findBlobToken } from "@/lib/blob-token";
 
 export const dynamic = "force-dynamic";
@@ -27,9 +26,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       token,
       onBeforeGenerateToken: async () => {
         // Nur angemeldete Admins dürfen einen Upload-Token erhalten.
-        const store = await cookies();
-        const ok = await isValidSession(store.get(COOKIE_NAME)?.value);
-        if (!ok) {
+        if (!(await currentUser())) {
           throw new Error("Nicht autorisiert – bitte im Admin-Bereich anmelden.");
         }
         return {
