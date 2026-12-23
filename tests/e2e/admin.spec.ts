@@ -282,6 +282,50 @@ test.describe("Events im Admin", () => {
     await removeVia(request, "events", same.id);
   });
 
+  test("Endzeit erfassen, ändern und entfernen; falsche Endzeit wird abgelehnt (Oberfläche und Server)", async ({ page, request }) => {
+    await loginUi(page);
+    await page.goto("/admin/events");
+    await page.getByRole("button", { name: /Neu/ }).first().click();
+    const title = uniq("Endzeit Event");
+    const m = modal(page);
+    const save = () => m.getByRole("button", { name: "Speichern", exact: true }).click();
+    await m.locator("input").first().fill(title);
+    await m.locator("input[type=date]").first().fill("2097-09-14");
+    await m.getByLabel("Endzeit").fill("21:00");
+    await save();
+    await expect(m.getByText(/braucht es auch eine Startzeit/)).toBeVisible();
+    await m.getByLabel("Startzeit").fill("22:00");
+    await save();
+    await expect(m.getByText(/Endzeit muss nach der Startzeit liegen/)).toBeVisible();
+    await m.getByLabel("Startzeit").fill("18:30");
+    await save();
+    await expect(page.locator("div.fixed.inset-0")).toHaveCount(0);
+    const card = page.locator("div.glass-card", { hasText: title });
+    await expect(card).toContainText("18:30 – 21:00");
+
+    // Beim erneuten Bearbeiten ist die Endzeit da und lässt sich entfernen
+    await card.getByRole("button", { name: "Bearbeiten" }).click();
+    await expect(m.getByLabel("Endzeit")).toHaveValue("21:00");
+    await m.getByRole("button", { name: "Endzeit entfernen" }).click();
+    await expect(m.getByLabel("Endzeit")).toHaveValue("");
+    await save();
+    await expect(page.locator("div.fixed.inset-0")).toHaveCount(0);
+    await expect(card).toContainText("18:30");
+    await expect(card).not.toContainText("21:00");
+
+    await apiLogin(request);
+    const all = (await (await request.get("/api/admin/events")).json()).events as { id: string; title: string; endTime: string }[];
+    const saved = all.find((e) => e.title === title)!;
+    expect(saved.endTime).toBe("");
+    const base = { title, date: "2097-09-14", time: "18:30" };
+    for (const endTime of ["18:30", "17:00", "25:00", "abends", 5]) {
+      expect((await request.post("/api/admin/events", { data: { ...base, endTime } })).status(), String(endTime)).toBe(400);
+      expect((await request.put("/api/admin/events", { data: { ...base, id: saved.id, endTime } })).status(), String(endTime)).toBe(400);
+    }
+    expect((await request.post("/api/admin/events", { data: { ...base, time: "", endTime: "20:00" } })).status()).toBe(400);
+    await removeVia(request, "events", saved.id);
+  });
+
   test("Admin-Liste: aktuelles Jahr voll, frühere Jahre eingeklappt und erst beim Aufklappen geladen", async ({ page, request }) => {
     await apiLogin(request);
     const d = await createVia(request, "events", { title: uniq("Liste Entwurf"), date: "2097-09-01", status: "draft" });

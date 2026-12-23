@@ -7,7 +7,7 @@ import NewsBlocks from "@/components/NewsBlocks";
 import { isSafeHref } from "@/lib/blocks";
 import {
   dayNumber,
-  formatRange,
+  formatRange, formatTime,
   groupByMonth,
   isMultiDay,
   isOver,
@@ -164,7 +164,7 @@ function EventCard({
                   <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} className="flex-shrink-0" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  {event.time} Uhr
+                  {formatTime(event)} Uhr
                 </div>
               )}
               {event.location && (

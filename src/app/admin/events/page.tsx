@@ -7,7 +7,7 @@ import ImageField from "@/components/ImageField";
 import BlocksEditor from "@/components/BlocksEditor";
 import { collectImageUrls, dropEmptyBlocks, legacyToBlocks, sanitizeBlocks } from "@/lib/blocks";
 import type { EventItem, NewsBlock } from "@/lib/types";
-import { formatRange, groupByMonth, zurichToday } from "@/lib/event-dates";
+import { endTimeProblem, formatRange, formatTime, groupByMonth, zurichToday } from "@/lib/event-dates";
 
 type Draft = Omit<EventItem, "id"> & { id?: string };
 
@@ -16,6 +16,7 @@ const emptyDraft: Draft = {
   date: "",
   endDate: null,
   time: "",
+  endTime: "",
   location: "",
   description: "",
   imageUrl: null,
@@ -123,6 +124,11 @@ export default function EventsAdminPage() {
       setError("Das Enddatum darf nicht vor dem Startdatum liegen.");
       return;
     }
+    const timeProblem = endTimeProblem(draft);
+    if (timeProblem) {
+      setError(timeProblem);
+      return;
+    }
     // Leere Bausteine entfernen und die übrigen prüfen, bevor etwas gesendet wird
     let blocks: NewsBlock[];
     try {
@@ -198,7 +204,7 @@ export default function EventsAdminPage() {
               )}
             </div>
             <p className="text-xs mt-0.5" style={{ color: "var(--text-secondary)" }}>
-              {formatRange(ev)} · {ev.time} · {ev.location}
+              {[formatRange(ev), formatTime(ev), ev.location].filter(Boolean).join(" · ")}
             </p>
             {ev.updatedBy && (
               <p className="text-[10px] mt-0.5" style={{ color: "var(--text-secondary)" }}>
@@ -331,12 +337,12 @@ export default function EventsAdminPage() {
             <Field label="Datum *">
               <input type="date" value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} className={inputCls} />
             </Field>
-            <Field label="Zeit">
+            <Field label="Startzeit">
               <input type="time" value={draft.time} onChange={(e) => setDraft({ ...draft, time: e.target.value })} className={inputCls} />
             </Field>
           </div>
-          <Field label="Enddatum (optional, für mehrtägige Events)">
-            <div className="flex gap-2">
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Enddatum (optional)">
               <input
                 type="date"
                 value={draft.endDate || ""}
@@ -345,13 +351,22 @@ export default function EventsAdminPage() {
                 className={inputCls}
                 aria-label="Enddatum"
               />
-              {draft.endDate && (
-                <button type="button" onClick={() => setDraft({ ...draft, endDate: null })} className="px-3 rounded-xl text-xs font-semibold" style={{ background: "var(--field-bg)" }}>
-                  Entfernen
-                </button>
-              )}
-            </div>
-          </Field>
+              {draft.endDate && <ClearButton label="Enddatum entfernen" onClick={() => setDraft({ ...draft, endDate: null })} />}
+            </Field>
+            <Field label="Endzeit (optional)">
+              <input
+                type="time"
+                value={draft.endTime || ""}
+                onChange={(e) => setDraft({ ...draft, endTime: e.target.value })}
+                className={inputCls}
+                aria-label="Endzeit"
+              />
+              {draft.endTime && <ClearButton label="Endzeit entfernen" onClick={() => setDraft({ ...draft, endTime: "" })} />}
+            </Field>
+          </div>
+          <p className="text-[11px] -mt-1" style={{ color: "var(--text-secondary)" }}>
+            Mit Endzeit blockiert der Kalendereintrag genau die Dauer des Events. Ohne Endzeit sind es 2 Stunden, bei mehrtägigen Events ganze Tage.
+          </p>
           <Field label="Ort">
             <input value={draft.location} onChange={(e) => setDraft({ ...draft, location: e.target.value })} className={inputCls} />
           </Field>
@@ -418,6 +433,14 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
       <span className="text-xs font-semibold block mb-1.5" style={{ color: "var(--text-secondary)" }}>{label}</span>
       {children}
     </label>
+  );
+}
+
+function ClearButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="mt-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold" style={{ background: "var(--field-bg)" }}>
+      {label}
+    </button>
   );
 }
 

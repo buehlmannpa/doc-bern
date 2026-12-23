@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { formatRange, groupByMonth, isOver, lastDay, monthStartOf, zurichToday } from "../../src/lib/event-dates";
+import { endTimeProblem, formatRange, formatTime, groupByMonth, isOver, lastDay, monthStartOf, zurichToday } from "../../src/lib/event-dates";
 
 // Reine Rechenlogik der Zeitstrahl-Daten (ohne Browser)
 
@@ -45,5 +45,23 @@ test.describe("Datums-Logik", () => {
     expect(formatRange({ date: "2026-05-16" })).toMatch(/Sa.*16\. Mai 2026/);
     expect(formatRange({ date: "2026-05-16", endDate: "2026-05-17" })).toMatch(/Sa.*16\. – So.*17\. Mai 2026/);
     expect(formatRange({ date: "2026-10-30", endDate: "2026-11-02" })).toMatch(/30\. Okt.* – Mo.*2\. November 2026/);
+  });
+
+  test("Zeit mit Endzeit: Anzeige ein- und mehrtägig", () => {
+    expect(formatTime({ date: "2026-05-16", time: "" })).toBe("");
+    expect(formatTime({ date: "2026-05-16", time: "17:00" })).toBe("17:00");
+    expect(formatTime({ date: "2026-05-16", time: "17:00", endTime: "22:00" })).toBe("17:00 – 22:00");
+    expect(formatTime({ date: "2026-05-16", endDate: "2026-05-17", time: "09:00", endTime: "17:00" })).toBe("Sa 09:00 – So 17:00");
+  });
+
+  test("Endzeit wird geprüft: nach der Startzeit, nur mit Startzeit, über Mitternacht mit Enddatum", () => {
+    const d = { date: "2026-05-16" };
+    expect(endTimeProblem({ ...d, time: "17:00" })).toBeNull();
+    expect(endTimeProblem({ ...d, time: "17:00", endTime: "17:01" })).toBeNull();
+    expect(endTimeProblem({ ...d, time: "17:00", endTime: "17:00" })).toMatch(/nach der Startzeit/);
+    expect(endTimeProblem({ ...d, time: "17:00", endTime: "01:00" })).toMatch(/nach Mitternacht/);
+    expect(endTimeProblem({ ...d, endDate: "2026-05-17", time: "17:00", endTime: "01:00" })).toBeNull();
+    expect(endTimeProblem({ ...d, time: "", endTime: "22:00" })).toMatch(/auch eine Startzeit/);
+    expect(endTimeProblem({ ...d, time: "17:00", endTime: "24:00" })).toMatch(/ungültig/);
   });
 });
