@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createEvent, getAdminEvents, getAdminEventsOfYear, getAdminPastYears, updateEvent, deleteEvent, isDbConfigured } from "@/lib/db";
-import { zurichToday } from "@/lib/event-dates";
+import { endTimeProblem, zurichToday } from "@/lib/event-dates";
 import { currentUsername, denyUnlessAdmin } from "@/lib/session";
 import type { EventItem, NewsBlock } from "@/lib/types";
 import { blocksToPlainText, collectImageUrls, parseBlocks } from "@/lib/blocks";
@@ -21,6 +21,15 @@ function parseEndDate(date: string, raw: unknown): { endDate: string | null } | 
   }
   if (raw < date) return { error: "Das Enddatum darf nicht vor dem Startdatum liegen." };
   return { endDate: raw === date ? null : raw };
+}
+
+// Optionale Endzeit prüfen (nach dem Enddatum, weil sie sich auf den letzten Tag bezieht)
+function parseEndTime(e: { date: string; endDate: string | null; time?: string; endTime?: unknown }): { endTime: string } | { error: string } {
+  const raw = e.endTime;
+  if (raw === undefined || raw === null || raw === "") return { endTime: "" };
+  if (typeof raw !== "string") return { error: "Die Endzeit ist ungültig." };
+  const problem = endTimeProblem({ date: e.date, endDate: e.endDate, time: e.time, endTime: raw });
+  return problem ? { error: problem } : { endTime: raw };
 }
 
 // Ohne Parameter: Entwürfe und Events ab dem aktuellen Jahr, dazu die Liste früherer Jahre (nur Jahr und Anzahl).
@@ -72,11 +81,14 @@ export async function POST(request: Request) {
     const description = blocks && blocks.length > 0 ? blocksToPlainText(blocks) : body.description || "";
     const end = parseEndDate(body.date, body.endDate);
     if ("error" in end) return NextResponse.json({ error: end.error }, { status: 400 });
+    const endTime = parseEndTime({ date: body.date, endDate: end.endDate, time: body.time, endTime: body.endTime });
+    if ("error" in endTime) return NextResponse.json({ error: endTime.error }, { status: 400 });
     const event = await createEvent({
       title: body.title,
       date: body.date,
       endDate: end.endDate,
       time: body.time || "",
+      endTime: endTime.endTime,
       location: body.location || "",
       description,
       blocks,
@@ -116,6 +128,8 @@ export async function PUT(request: Request) {
     const description = blocks && blocks.length > 0 ? blocksToPlainText(blocks) : body.description || "";
     const end = parseEndDate(body.date, body.endDate);
     if ("error" in end) return NextResponse.json({ error: end.error }, { status: 400 });
+    const endTime = parseEndTime({ date: body.date, endDate: end.endDate, time: body.time, endTime: body.endTime });
+    if ("error" in endTime) return NextResponse.json({ error: endTime.error }, { status: 400 });
     const snap = await getAuditSnapshot("event", body.id);
     const before = await getStoredImageUrls("events", body.id);
     const event = await updateEvent(body.id, {
@@ -123,6 +137,7 @@ export async function PUT(request: Request) {
       date: body.date,
       endDate: end.endDate,
       time: body.time || "",
+      endTime: endTime.endTime,
       location: body.location || "",
       description,
       blocks,

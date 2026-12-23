@@ -3,7 +3,7 @@ import Image from "next/image";
 import { getPublishedEvents, getPublishedNews, getBoard } from "@/lib/db";
 import { seedEvents, seedNews } from "@/lib/seed";
 import { toNewsListItem, toEventListItem } from "@/lib/blocks";
-import { lastDay, zurichToday } from "@/lib/event-dates";
+import { formatTime, lastDay, zurichToday } from "@/lib/event-dates";
 import { getHostettlerHours, isClosureToday } from "@/lib/hostettler-hours";
 import type { EventListItem, NewsListItem } from "@/lib/types";
 import MembershipFeeCard from "@/components/MembershipFeeCard";
@@ -109,7 +109,7 @@ export default async function Home() {
                   <span className="tag text-[10px]" style={{ background: "rgba(var(--accent), 0.1)", color: "var(--accent-text)" }}>{event.badge}</span>
                 )}
               </div>
-              <p className="text-xs mt-0.5" style={{ color: "var(--text-secondary)" }}>{event.time} · {event.location}</p>
+              <p className="text-xs mt-0.5" style={{ color: "var(--text-secondary)" }}>{[formatTime(event), event.location].filter(Boolean).join(" · ")}</p>
             </div>
           </Link>
         ))}

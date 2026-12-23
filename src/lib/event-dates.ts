@@ -59,6 +59,29 @@ export function formatRange(e: Ranged): string {
   return `${a} – ${b}`;
 }
 
+type Timed = Ranged & { time?: string; endTime?: string };
+
+/** Zeit für die Anzeige, ohne "Uhr": "17:00", "17:00 – 22:00" oder bei mehrtägigen Events "Sa 09:00 – So 17:00". Leer ohne Startzeit. */
+export function formatTime(e: Timed): string {
+  if (!e.time) return "";
+  if (!e.endTime) return e.time;
+  if (isMultiDay(e)) return `${weekdayShort(e.date)} ${e.time} – ${weekdayShort(e.endDate as string)} ${e.endTime}`;
+  return `${e.time} – ${e.endTime}`;
+}
+
+const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Prüft die optionale Endzeit (im Formular und auf dem Server gleich). null = in Ordnung. */
+export function endTimeProblem(e: Timed): string | null {
+  if (!e.endTime) return null;
+  if (!TIME_RE.test(e.endTime)) return "Die Endzeit ist ungültig.";
+  if (!e.time || !TIME_RE.test(e.time)) return "Für eine Endzeit braucht es auch eine Startzeit.";
+  if (!isMultiDay(e) && e.endTime <= e.time) {
+    return "Die Endzeit muss nach der Startzeit liegen. Endet das Event nach Mitternacht, wähle als Enddatum den nächsten Tag.";
+  }
+  return null;
+}
+
 export type MonthGroup<T> = { key: string; year: number; label: string; events: T[] };
 
 /**
