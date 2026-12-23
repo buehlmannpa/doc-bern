@@ -130,7 +130,7 @@ export async function logAudit(request: Request | null, input: AuditInput): Prom
 
 // Anzeigenamen der Felder. Mehrere technische Felder können zu einem Anzeigenamen gehören (z. B. Inhalt).
 const FIELDS: Record<string, [string, string[]][]> = {
-  event: [["Titel", ["title"]], ["Datum", ["date"]], ["Enddatum", ["endDate"]], ["Zeit", ["time"]], ["Ort", ["location"]], ["Badge", ["badge"]], ["Titelbild", ["imageUrl"]], ["Inhalt", ["description", "links", "blocks"]]],
+  event: [["Titel", ["title"]], ["Datum", ["date"]], ["Enddatum", ["endDate"]], ["Zeit", ["time"]], ["Endzeit", ["endTime"]], ["Ort", ["location"]], ["Badge", ["badge"]], ["Titelbild", ["imageUrl"]], ["Inhalt", ["description", "links", "blocks"]]],
   news: [["Titel", ["title"]], ["Kurztext", ["summary"]], ["Kategorie", ["category"]], ["Titelbild", ["imageUrl"]], ["Archiv", ["isArchived"]], ["Inhalt", ["content", "links", "blocks"]]],
   action: [["Titel", ["title"]], ["Beschreibung", ["description"]], ["Rabatt", ["discount"]], ["Zeitraum", ["periodLabel"]]],
   partner: [["Name", ["name"]], ["Kategorie", ["category"]], ["Beschreibung", ["description"]], ["Adresse", ["address"]], ["Telefon", ["phone"]], ["E-Mail", ["email"]], ["Website", ["website"]], ["Rabatt", ["discount"]]],

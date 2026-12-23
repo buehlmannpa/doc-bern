@@ -25,6 +25,7 @@ test.describe("Kalender-Export", () => {
       expect(content).toContain("BEGIN:VEVENT");
       expect(content).toContain(`SUMMARY:${title}`);
       expect(content).toContain("DTSTART:20990510T143000");
+      expect(content).toContain("DTEND:20990510T163000"); // ohne Endzeit: 2 Stunden
       expect(content).toContain("Thun");
 
       await card.getByRole("button", { name: "Weitere Kalender-Optionen" }).click();
@@ -35,6 +36,36 @@ test.describe("Kalender-Export", () => {
       await removeVia(request, "events", ev.id);
     }
   });
+});
+
+test.describe("Kalender-Export mit Endzeit", () => {
+  const cases = [
+    { name: "Eintägig: blockiert genau Start- bis Endzeit", data: { date: "2099-05-11", time: "17:00", endTime: "21:45" }, shown: "17:00 – 21:45 Uhr", start: "20990511T170000", end: "20990511T214500" },
+    { name: "Mehrtägig: bis zur Endzeit am letzten Tag statt ganztägig", data: { date: "2099-05-16", endDate: "2099-05-17", time: "09:00", endTime: "16:30" }, shown: "Sa 09:00 – So 16:30 Uhr", start: "20990516T090000", end: "20990517T163000" },
+    { name: "Über Mitternacht (Enddatum am nächsten Tag)", data: { date: "2099-12-31", endDate: "2100-01-01", time: "20:00", endTime: "01:30" }, shown: "Do 20:00 – Fr 01:30 Uhr", start: "20991231T200000", end: "21000101T013000" },
+  ];
+  for (const c of cases) {
+    test(c.name, async ({ page, request }) => {
+      await apiLogin(request);
+      const title = uniq("Endzeit");
+      const ev = await createVia(request, "events", { title, location: "Bern", description: "Text", ...c.data });
+      try {
+        await page.goto("/events");
+        const card = page.locator("article:visible", { hasText: title });
+        await expect(card).toContainText(c.shown);
+        await card.locator("button[aria-expanded]").click();
+        const [download] = await Promise.all([page.waitForEvent("download"), card.getByRole("button", { name: /Zum Kalender hinzufügen/ }).click()]);
+        const ics = (await (await import("node:fs/promises")).readFile((await download.path())!, "utf8")).split("\r\n");
+        expect(ics).toContain(`DTSTART:${c.start}`);
+        expect(ics).toContain(`DTEND:${c.end}`);
+        await card.getByRole("button", { name: "Weitere Kalender-Optionen" }).click();
+        const href = await card.getByRole("link", { name: /Google/ }).getAttribute("href");
+        expect(new URL(href!).searchParams.get("dates")).toBe(`${c.start}/${c.end}`);
+      } finally {
+        await removeVia(request, "events", ev.id);
+      }
+    });
+  }
 });
 
 test.describe("Darstellung", () => {

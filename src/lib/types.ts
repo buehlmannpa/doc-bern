@@ -7,7 +7,8 @@ export interface EventItem {
   title: string;
   date: string; // ISO date YYYY-MM-DD
   endDate?: string | null; // optional: letzter Tag eines mehrtägigen Events (YYYY-MM-DD)
-  time: string; // HH:MM
+  time: string; // Startzeit HH:MM (leer = keine Angabe)
+  endTime?: string; // optional: Endzeit HH:MM am letzten Tag des Events (leer = keine Angabe)
   location: string;
   description: string;
   imageUrl?: string | null;

@@ -136,6 +136,7 @@ async function ensureSchema() {
   await sql`ALTER TABLE news ADD COLUMN IF NOT EXISTS blocks JSONB;`;
   await sql`ALTER TABLE events ADD COLUMN IF NOT EXISTS blocks JSONB;`;
   await sql`ALTER TABLE events ADD COLUMN IF NOT EXISTS end_date DATE;`;
+  await sql`ALTER TABLE events ADD COLUMN IF NOT EXISTS end_time TEXT NOT NULL DEFAULT '';`;
 
   // Einmaliges Seeding, falls die Tabellen leer sind
   const ev = await sql`SELECT COUNT(*)::int AS c FROM events;`;
@@ -235,6 +236,7 @@ function rowToEvent(r: any): EventItem {
     date: d.toISOString().slice(0, 10),
     endDate: dateOnly(r.end_date),
     time: r.time || "",
+    endTime: r.end_time || "",
     location: r.location || "",
     description: r.description || "",
     imageUrl: r.image_url,
@@ -256,6 +258,7 @@ function rowToEventListItem(r: any): EventListItem {
     date: d.toISOString().slice(0, 10),
     endDate: dateOnly(r.end_date),
     time: r.time || "",
+    endTime: r.end_time || "",
     location: r.location || "",
     imageUrl: r.image_url,
     badge: r.badge,
@@ -369,7 +372,7 @@ export const getPublishedEvents = unstable_cache(
     if (!isDbConfigured()) return seedEvents.map(toEventListItem);
     const { rows } = await readQuery(() => sql`
       SELECT id, title, to_char(date, 'YYYY-MM-DD') AS date, to_char(end_date, 'YYYY-MM-DD') AS end_date,
-             time, location, image_url, badge, status, publish_at, updated_by
+             time, end_time, location, image_url, badge, status, publish_at, updated_by
       FROM events
       WHERE status = 'published' AND publish_at <= now()
       ORDER BY date ASC, time ASC;
@@ -389,7 +392,7 @@ export const getUpcomingEvents = unstable_cache(
     }
     const { rows } = await readQuery(() => sql`
       SELECT id, title, to_char(date, 'YYYY-MM-DD') AS date, to_char(end_date, 'YYYY-MM-DD') AS end_date,
-             time, location, image_url, badge, status, publish_at, updated_by
+             time, end_time, location, image_url, badge, status, publish_at, updated_by
       FROM events
       WHERE status = 'published' AND publish_at <= now()
         AND COALESCE(end_date, date) >= ${monthStart}::date
@@ -438,7 +441,7 @@ export const getPastEvents = unstable_cache(
     }
     const { rows } = await readQuery(() => sql`
       SELECT id, title, to_char(date, 'YYYY-MM-DD') AS date, to_char(end_date, 'YYYY-MM-DD') AS end_date,
-             time, location, image_url, badge, status, publish_at, updated_by
+             time, end_time, location, image_url, badge, status, publish_at, updated_by
       FROM events
       WHERE status = 'published' AND publish_at <= now()
         AND EXTRACT(YEAR FROM date)::int = ${year}
@@ -485,8 +488,8 @@ export async function createEvent(input: Omit<EventItem, "id">): Promise<EventIt
   await ensureSchema();
   const id = genId("evt");
   const res = await sql`
-    INSERT INTO events (id, title, date, end_date, time, location, description, image_url, links, badge, status, publish_at, updated_by, blocks)
-    VALUES (${id}, ${input.title}, ${input.date}, ${input.endDate || null}, ${input.time}, ${input.location},
+    INSERT INTO events (id, title, date, end_date, time, end_time, location, description, image_url, links, badge, status, publish_at, updated_by, blocks)
+    VALUES (${id}, ${input.title}, ${input.date}, ${input.endDate || null}, ${input.time}, ${input.endTime ?? ""}, ${input.location},
             ${input.description}, ${input.imageUrl ?? null},
             ${JSON.stringify(input.links ?? [])}::jsonb, ${input.badge ?? null},
             ${input.status ?? "published"}, ${input.publishAt ?? new Date().toISOString()}, ${input.updatedBy ?? null},
@@ -505,6 +508,7 @@ export async function updateEvent(id: string, input: Omit<EventItem, "id">): Pro
       date = ${input.date},
       end_date = ${input.endDate || null},
       time = ${input.time ?? ""},
+      end_time = ${input.endTime ?? ""},
       location = ${input.location ?? ""},
       description = ${input.description ?? ""},
       image_url = ${input.imageUrl ?? null},

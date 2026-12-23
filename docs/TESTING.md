@@ -16,7 +16,7 @@ pass» → `Tests`).
   Bild-Aufräumen beim Abbrechen und Speichern. Partner, Rabattaktionen, Vorstand (anlegen, öffentlich sehen,
   löschen), Benutzerverwaltung (neuer Admin, Rollen, keine Selbstlöschung) und Wartungsmodus.
 - **Events-Zeitstrahl** (Desktop und Smartphone): aktueller Monat zuoberst, kommende Monate aufsteigend, leere Monate fehlen,
-  automatische Zuordnung nach Datum, Events untereinander, mehrtägige Events (Bereich, ganztägiger Kalendereintrag),
+  automatische Zuordnung nach Datum, Events untereinander, mehrtägige Events (Bereich, ganztägiger Kalendereintrag ohne Endzeit),
   laufendes Event aus dem Vormonat, vergangene Jahre eingeklappt und erst beim Aufklappen geladen, Rechenlogik
   (Monatswechsel in Schweizer Zeit, Jahreswechsel, Schaltjahr).
 - **Bilder verkleinern** (Admin → Bilder, nur Super-Admins): Prüfung, Vorschau, Verkleinern mit Bestätigung, Adresse überall
@@ -35,7 +35,7 @@ pass» → `Tests`).
   wird aus dem Code gelesen, neue Schnittstellen ohne Prüfung fallen auf), neu angelegter gleicher Benutzername, Herabstufung.
 - **Sicherheit**: Sperre nach Fehlversuchen (Person+Adresse, Adresse, Rücksetzen bei Erfolg, Protokoll), scrypt-Passwort-Hash inkl. Umstellung alter Hashes,
   Mindestlänge Passwort, Sicherheits-Header und keine Verstösse der Content-Security-Policy auf Mitglieder- und Admin-Seiten.
-- **Funktionen** (Desktop und Smartphone): Kalender-Export (.ics-Inhalt, Google-Link), Hell/Dunkel/Automatisch mit
+- **Funktionen** (Desktop und Smartphone): Kalender-Export (.ics-Inhalt, Google-Link, Endzeit ein-/mehrtägig und über Mitternacht), Hell/Dunkel/Automatisch mit
   Merken nach dem Neuladen, Kontrastwerte in beiden Modi, Startseite mit Event, News und Vorstand.
 
 ## Wie die Tests laufen
