@@ -269,7 +269,7 @@ export default function NewsAdminPage() {
               </label>
               <div>
                 <span className="text-xs font-semibold block mb-1.5" style={{ color: "var(--text-secondary)" }}>Titelbild</span>
-                <ImageField value={draft.imageUrl} onChange={(url) => setDraft((d) => (d ? { ...d, imageUrl: url } : d))} />
+                <ImageField peopleHint value={draft.imageUrl} onChange={(url) => setDraft((d) => (d ? { ...d, imageUrl: url } : d))} />
               </div>
               <div>
                 <span className="text-xs font-semibold block mb-1.5" style={{ color: "var(--text-secondary)" }}>Inhalt</span>

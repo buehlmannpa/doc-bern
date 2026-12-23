@@ -42,7 +42,7 @@ export default function AdminNav() {
     { href: "/admin/board", label: "Vorstand" },
     { href: "/admin/membership", label: "Beitrag" },
     ...(me?.role === "superadmin"
-      ? [{ href: "/admin/users", label: "Benutzer" }, { href: "/admin/images", label: "Bilder" }, { href: "/admin/log", label: "Protokoll" }]
+      ? [{ href: "/admin/users", label: "Benutzer" }, { href: "/admin/images", label: "Bilder" }, { href: "/admin/log", label: "Protokoll" }, { href: "/admin/legal", label: "Rechtliches" }]
       : []),
   ];
 

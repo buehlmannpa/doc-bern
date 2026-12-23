@@ -65,6 +65,8 @@ export async function clearFailures(username: string, ip: string | null): Promis
   try {
     await ensureTable();
     await sql`DELETE FROM login_throttle WHERE key = ${`ui:${username}|${ip || "unbekannt"}`};`;
+    // Alte Einträge (mit IP-Adresse) auch bei erfolgreicher Anmeldung aufräumen, nicht erst beim nächsten Fehlversuch
+    await sql`DELETE FROM login_throttle WHERE first_at < now() - interval '1 day' AND (locked_until IS NULL OR locked_until < now());`;
   } catch {
     // ignorieren
   }

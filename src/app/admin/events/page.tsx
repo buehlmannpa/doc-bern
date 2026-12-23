@@ -374,7 +374,7 @@ export default function EventsAdminPage() {
             <input value={draft.badge || ""} onChange={(e) => setDraft({ ...draft, badge: e.target.value })} className={inputCls} />
           </Field>
           <Field label="Titelbild">
-            <ImageField value={draft.imageUrl} onChange={(url) => setDraft((d) => (d ? { ...d, imageUrl: url } : d))} />
+            <ImageField peopleHint value={draft.imageUrl} onChange={(url) => setDraft((d) => (d ? { ...d, imageUrl: url } : d))} />
           </Field>
           <div>
             <span className="text-xs font-semibold block mb-1.5" style={{ color: "var(--text-secondary)" }}>Inhalt</span>
