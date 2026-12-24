@@ -9,9 +9,11 @@ export default function ImageField({
   onChange,
   maxEdge,
   targetKb,
+  peopleHint = false,
 }: {
   value: string | null | undefined;
   onChange: (url: string | null) => void;
+  peopleHint?: boolean; // Hinweis auf Bildrechte und Einverständnis anzeigen
 } & ResizeOptions) {
   const [status, setStatus] = useState<"" | "resizing" | "uploading">("");
   const [info, setInfo] = useState("");
@@ -91,6 +93,11 @@ export default function ImageField({
           style={{ background: "rgba(0,0,0,0.04)" }}
         />
       </div>
+      {peopleHint && (
+        <p className="text-[11px] mt-1" style={{ color: "var(--text-secondary)" }}>
+          Nur Bilder verwenden, für die der Club die Rechte hat und mit denen die erkennbaren Personen einverstanden sind.
+        </p>
+      )}
       {info && (
         <p className="text-xs mt-1" style={{ color: "var(--text-secondary)" }}>
           {info}

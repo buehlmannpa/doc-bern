@@ -132,7 +132,7 @@ export default function BoardAdminPage() {
               </label>
               <label className="block">
                 <span className="text-xs font-semibold block mb-1.5" style={{ color: "var(--text-secondary)" }}>Foto</span>
-                <ImageField value={draft.imageUrl} onChange={(url) => setDraft({ ...draft, imageUrl: url })} />
+                <ImageField peopleHint value={draft.imageUrl} onChange={(url) => setDraft({ ...draft, imageUrl: url })} />
               </label>
             </div>
             {error && <p className="text-xs mt-3" style={{ color: "#ff3b30" }}>{error}</p>}
