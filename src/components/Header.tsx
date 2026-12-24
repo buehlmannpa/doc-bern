@@ -24,7 +24,7 @@ export default function Header({ title }: { title?: string }) {
     <header className="fixed top-0 left-0 right-0 z-50 glass-strong">
       <div className="max-w-lg mx-auto flex items-center justify-between h-14 px-4">
         <div className="flex items-center gap-2.5">
-          <Link href="/" aria-label="Zur Startseite">
+          <Link href="/" aria-label="Zur Startseite" className="season-hat">
             <Image src="/logo.png" alt="DOC Bern" width={36} height={36} className="rounded-lg" />
           </Link>
           {!title && (

@@ -8,8 +8,11 @@ import ThemeProvider from "@/components/ThemeProvider";
 import MaintenanceScreen from "@/components/MaintenanceScreen";
 import EnvBadge from "@/components/EnvBadge";
 import LegalFooter from "@/components/LegalFooter";
+import SeasonLayer from "@/components/season/SeasonLayer";
+import { WinterScene } from "@/components/season/ChristmasArt";
 import { getMaintenance } from "@/lib/db";
 import { getLegal } from "@/lib/legal";
+import { getSiteTheme } from "@/lib/site-theme";
 import { missingLegal } from "@/lib/legal-info";
 import { zurichToday } from "@/lib/event-dates";
 
@@ -47,11 +50,11 @@ r.setAttribute('data-theme',dark?'dark':'light');
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const pathname = (await headers()).get("x-pathname") || "";
   const isAdmin = pathname.startsWith("/admin");
-  const [maintenance, legal] = await Promise.all([getMaintenance(), getLegal()]);
+  const [maintenance, legal, theme] = await Promise.all([getMaintenance(), getLegal(), getSiteTheme()]);
   const showMaintenance = maintenance && !isAdmin;
 
   return (
-    <html lang="de">
+    <html lang="de" data-season={isAdmin || showMaintenance ? "none" : theme}>
       <head>
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
         <script dangerouslySetInnerHTML={{ __html: noFlashScript }} />
@@ -63,6 +66,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <MaintenanceScreen />
           ) : (
             <>
+              {theme !== "none" && <SeasonLayer theme={theme} />}
               {/* Desktop: Seitenleiste */}
               <Sidebar />
               {/* Mobile: oberer Header + untere Navigation */}
@@ -72,6 +76,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <div className="lg:pl-64">
                 <main className="max-w-lg mx-auto pt-[68px] pb-28 px-4 lg:max-w-6xl lg:pt-10 lg:pb-12 lg:px-10">
                   {children}
+                  {theme === "christmas" && <WinterScene />}
                   {missingLegal(legal).length === 0 && <LegalFooter name={legal.name} year={zurichToday().slice(0, 4)} />}
                 </main>
               </div>

@@ -41,6 +41,7 @@ export default function AdminNav() {
     { href: "/admin/partners", label: "Partner" },
     { href: "/admin/board", label: "Vorstand" },
     { href: "/admin/membership", label: "Beitrag" },
+    { href: "/admin/design", label: "Design" },
     ...(me?.role === "superadmin"
       ? [{ href: "/admin/users", label: "Benutzer" }, { href: "/admin/images", label: "Bilder" }, { href: "/admin/log", label: "Protokoll" }, { href: "/admin/legal", label: "Rechtliches" }]
       : []),
