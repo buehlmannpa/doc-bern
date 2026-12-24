@@ -1,5 +1,8 @@
+import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 import { apiLogin, createVia, removeVia, uniq } from "./helpers";
+import releases from "../../src/lib/releases.json";
 
 // Funktionen für Mitglieder (läuft auf Desktop und Smartphone): Kalender, Darstellung, Startseite
 
@@ -66,6 +69,64 @@ test.describe("Kalender-Export mit Endzeit", () => {
       }
     });
   }
+});
+
+test.describe("Version", () => {
+  test("Einstellungen zeigen die aktuelle Version mit Neuerungen, frühere zum Aufklappen", async ({ page, isMobile }) => {
+    const [current, previous] = releases;
+    if (isMobile) await page.goto("/settings");
+    else {
+      // Laptop: Der Weg führt über die Seitenleiste
+      await page.goto("/");
+      await page.getByRole("complementary").getByRole("link", { name: `Version ${current.version}` }).click();
+      await expect(page).toHaveURL(/\/settings#version$/);
+    }
+    const card = page.getByTestId("version");
+    await expect(card.getByRole("heading", { name: `Version ${current.version}`, exact: true })).toBeInViewport();
+    await expect(card.getByText(current.changes[0])).toBeVisible();
+    await expect(card.getByText(previous.changes[0])).toBeHidden();
+    await card.getByText("Frühere Versionen").click();
+    await expect(card.getByText(previous.changes[0])).toBeVisible();
+    await expect(card.getByText("23. Dezember 2026")).toBeVisible();
+    await expect(card.getByRole("heading", { name: "Version 1.0.0" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  });
+
+  test("Versionsliste ist vollständig und absteigend sortiert", async () => {
+    const value = (v: string) => v.split(".").reduce((s, n) => s * 1000 + Number(n), 0);
+    for (const [i, r] of releases.entries()) {
+      expect(r.version).toMatch(/^\d+\.\d+\.\d+$/);
+      expect(r.changes.length, r.version).toBeGreaterThan(0);
+      if (i > 0) {
+        expect(r.date, r.version).toMatch(/^\d{4}-\d{2}-\d{2}$/); // nur die oberste darf noch in Vorbereitung sein
+        expect(value(r.version), r.version).toBeLessThan(value(releases[i - 1].version));
+        expect(r.date! <= (releases[i - 1].date ?? "9999"), r.version).toBe(true);
+      }
+    }
+  });
+
+  test("Release-Prüfung: Ohne höhere Version oder ohne Datum geht nichts nach Prod", async ({}, info) => {
+    const file = info.outputPath("releases-main.json");
+    const check = (main: string) => {
+      writeFileSync(file, main);
+      try {
+        return execFileSync("node", ["scripts/check-release.mjs", file], { encoding: "utf8", stdio: "pipe" });
+      } catch (e) {
+        return `FEHLER ${(e as { stderr: string }).stderr}`;
+      }
+    };
+    const { version, date } = releases[0];
+    const live = (v: string) => JSON.stringify([{ version: v }]);
+    expect(check(live(version))).toContain("ist nicht höher");
+    expect(check(live("99.0.0"))).toContain("ist nicht höher");
+    // Ältere Version auf Prod oder noch gar keine Versionsliste: Es fehlt höchstens noch das Datum
+    for (const main of [live(releases[1].version), live("1.0.9"), ""]) {
+      const out = check(main);
+      expect(out).not.toContain("ist nicht höher");
+      if (date) expect(out).toContain(`-> ${version}`);
+      else expect(out).toContain("hat noch kein Datum");
+    }
+  });
 });
 
 test.describe("Darstellung", () => {

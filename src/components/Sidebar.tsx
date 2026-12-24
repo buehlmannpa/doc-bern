@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useRef } from "react";
 import { useTheme, type ThemeMode } from "@/components/ThemeProvider";
+import { APP_VERSION } from "@/lib/version";
 
 const navItems = [
   {
@@ -137,6 +138,9 @@ export default function Sidebar() {
             );
           })}
         </div>
+        <Link href="/settings#version" className="text-[11px]" style={{ color: "var(--text-secondary)" }}>
+          Version {APP_VERSION}
+        </Link>
       </div>
     </aside>
   );

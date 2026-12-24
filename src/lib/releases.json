@@ -1,0 +1,54 @@
+[
+  {
+    "version": "1.8.0",
+    "date": null,
+    "changes": ["In den Einstellungen siehst du, welche Version läuft und was neu ist."]
+  },
+  {
+    "version": "1.7.0",
+    "date": "2026-12-23",
+    "changes": ["Events können eine Endzeit haben. Der Kalendereintrag belegt nur noch die Zeit, in der das Event stattfindet."]
+  },
+  {
+    "version": "1.6.0",
+    "date": "2026-12-22",
+    "changes": [
+      "Mitgliederbeitrag per Twint oder Banküberweisung auf der Startseite.",
+      "Aufgeklappte Falt-Handys und Tablets zeigen die gleiche Ansicht wie der Laptop.",
+      "Mehr Sicherheit im Admin-Bereich."
+    ]
+  },
+  {
+    "version": "1.5.0",
+    "date": "2026-11-26",
+    "changes": [
+      "Events als Zeitstrahl nach Monaten, mit mehrtägigen Events und vergangenen Jahren.",
+      "Öffnungszeiten des Vertragshändlers immer aktuell, auch bei Betriebsferien."
+    ]
+  },
+  {
+    "version": "1.4.0",
+    "date": "2026-11-21",
+    "changes": ["Events mit Bildern, Galerien, Tabellen und Hinweisen."]
+  },
+  {
+    "version": "1.3.0",
+    "date": "2026-10-27",
+    "changes": ["News mit Bildern, Galerien, Tabellen und Hinweisen.", "Neue Bilder laden schneller."]
+  },
+  {
+    "version": "1.2.0",
+    "date": "2026-10-24",
+    "changes": ["Ruhigere Darstellung von News und Events.", "Bessere Lesbarkeit im Dunkelmodus.", "Neues Symbol für den Home-Bildschirm."]
+  },
+  {
+    "version": "1.1.0",
+    "date": "2026-10-22",
+    "changes": ["Deutlich kürzere Ladezeiten."]
+  },
+  {
+    "version": "1.0.0",
+    "date": "2026-07-24",
+    "changes": ["Erste Version mit Events, News, Partnern, Vorteilen und Vorstand."]
+  }
+]

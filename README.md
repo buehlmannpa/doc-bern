@@ -13,6 +13,17 @@ Next.js, Apple-„Liquid Glass"-Design und Ducati Corporate Design.
 - **Vorteile:** Quartals-Aktion + DOC-Rabatte
 - **Admin-CMS** (`/admin`): Eigenes Light-CMS für Events und News, passwortgeschützt
 
+## Versionen
+
+Die Versionsnummer steht nur in `src/lib/releases.json` (neuste zuerst). Die App zeigt sie unter *Einstellungen* und am Laptop
+unten in der Seitenleiste, zusammen mit den Neuerungen.
+
+- **Nummer:** `1.8.0` → `1.9.0` bei neuen Funktionen, `1.8.0` → `1.8.1` bei reinen Korrekturen, `2.0.0` bei einem grossen Umbau.
+- **Beim Entwickeln:** Jede für Mitglieder sichtbare Änderung kommt als kurzer Satz in den obersten Eintrag. Ist dieser schon
+  veröffentlicht, einen neuen Eintrag mit `"date": null` anlegen.
+- **Beim Release nach `main`:** Datum eintragen. Der Check `Tests` schlägt fehl, wenn das Datum fehlt oder die Nummer nicht höher
+  ist als auf Prod.
+
 ## Setup auf Vercel
 
 1. **Repo mit Vercel verbinden** und deployen.
