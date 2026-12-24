@@ -38,6 +38,12 @@ jobs:
           node-version: 22
       - name: Abhängigkeiten installieren
         run: npm install --no-audit --no-fund
+      - name: Neue Versionsnummer prüfen (nur Release nach main)
+        if: github.base_ref == 'main'
+        run: |
+          git fetch --no-tags --depth=1 origin main
+          git show FETCH_HEAD:src/lib/releases.json > /tmp/releases-main.json || true
+          node scripts/check-release.mjs /tmp/releases-main.json
       - name: TypeScript prüfen
         run: npx tsc --noEmit
       - name: Testbau der App
