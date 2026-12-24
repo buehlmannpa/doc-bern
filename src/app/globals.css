@@ -176,3 +176,83 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+/* ───────────── Saison-Themes (Admin → Design) ───────────── */
+
+/* Deko im Seiteninhalt ist nur sichtbar, wenn ein Theme aktiv ist */
+.season-only { display: none; }
+[data-season="christmas"] .season-only { display: block; }
+.season-layer, .season-only { pointer-events: none; user-select: none; }
+@media print { .season-layer, [data-season] .season-only { display: none !important; } }
+
+/* Weihnachten */
+[data-season="christmas"] { --bg-secondary: #e6eef7; }
+[data-season="christmas"][data-theme="dark"] { --bg-secondary: #070d18; --glass-card-bg: rgba(27, 34, 47, 0.78); }
+[data-season="christmas"] main { padding-top: 88px; }
+.xmas-sky { position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, #d6e4f3 0%, #e8f0f8 45%, #f4f3f1 100%); }
+[data-theme="dark"] .xmas-sky {
+  background:
+    radial-gradient(1.2px 1.2px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 28% 42%, #cfe0ff, transparent),
+    radial-gradient(1.4px 1.4px at 44% 12%, #fff, transparent), radial-gradient(1px 1px at 61% 33%, #fff, transparent),
+    radial-gradient(1.3px 1.3px at 78% 16%, #ffe9b8, transparent), radial-gradient(1px 1px at 90% 47%, #fff, transparent),
+    radial-gradient(1px 1px at 6% 63%, #cfe0ff, transparent), radial-gradient(1.2px 1.2px at 53% 58%, #fff, transparent),
+    linear-gradient(180deg, #060c18 0%, #0c182b 55%, #13243a 100%);
+}
+.snow-caps { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 30; }
+.snow-cap { position: absolute; left: 0; top: 0; max-width: none; animation: xmas-in 0.7s ease both; }
+.snow-sky { position: fixed; z-index: 31; }
+
+.xmas-lights-bar { position: fixed; left: 0; right: 0; top: 57px; height: 30px; overflow: hidden; z-index: 32; }
+.xmas-lights { position: absolute; left: 0; top: 0; max-width: none; }
+.xmas-wire { stroke: #2f5a44; }
+.xmas-socket { fill: #2f5a44; }
+[data-theme="dark"] .xmas-wire { stroke: #4f7a63; }
+.xmas-glow { animation: xmas-twinkle 3.6s ease-in-out infinite; }
+.xmas-glow-1 { animation-delay: -1.2s; }
+.xmas-glow-2 { animation-delay: -2.4s; }
+.xmas-flicker { animation: xmas-twinkle 4.8s ease-in-out infinite; }
+
+/* Mütze auf dem Club-Logo */
+.season-hat { position: relative; display: block; }
+[data-season="christmas"] .season-hat::after {
+  content: ""; position: absolute; left: -17%; top: -31%; width: 74%; aspect-ratio: 44 / 34; transform: rotate(-17deg); pointer-events: none;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 34'%3E%3Cpath d='M7 26C8 13 16 3 26 4C34 5 39 11 40 19C36 14 32 12 29 13C31 17 33 21 33 26Z' fill='%23d3111f'/%3E%3Cpath d='M29 13C27 9 24 8 21 9C25 10 27 13 29 18Z' fill='%23a30b16'/%3E%3Crect x='3' y='23' width='34' height='8.5' rx='4.250' fill='%23fff' stroke='%23cdd9e6' stroke-width='.8'/%3E%3Ccircle cx='40' cy='20.5' r='3.8' fill='%23fff' stroke='%23cdd9e6' stroke-width='.8'/%3E%3C/svg%3E");
+}
+
+/* Kopfzeile und Seitenleiste haben oben wenig Platz */
+[data-season="christmas"] :is(header, aside) .season-hat::after { top: -17%; left: -13%; width: 66%; }
+
+.xmas-corners { position: absolute; inset: 0; overflow: hidden; border-radius: 19px; }
+.xmas-corner { position: absolute; left: -3px; top: -2px; width: 118px; aspect-ratio: 130 / 92; }
+.xmas-corner > svg { display: block; width: 100%; }
+.xmas-corner > .xmas-bauble { position: absolute; transform-origin: 50% 0; animation: xmas-sway 5s ease-in-out infinite; }
+.xmas-corner-right { left: auto; right: -3px; transform: scaleX(-1); }
+.xmas-greeting { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 1.125rem; margin-top: 0.75rem; color: #b10511; }
+[data-theme="dark"] .xmas-greeting { color: #f0c869; }
+
+.xmas-scene { position: relative; margin: 2rem -1rem 0; height: 170px; overflow: hidden; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
+.xmas-scene > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.xs-alps { fill: #bcd0e6; } .xs-town { fill: #7f97b5; } .xs-window { fill: #ffd67c; } .xs-window-dim { fill: #b9a06f; } .xs-snow { fill: #fff; } .xs-fir { fill: #2f6f4d; }
+.xs-hill-back { fill: #dce8f4; } .xs-hill { fill: #eaf2f9; } .xs-hill-front { fill: #fff; }
+[data-theme="dark"] .xs-alps { fill: #1c2e4a; } [data-theme="dark"] .xs-town { fill: #101c30; } [data-theme="dark"] .xs-snow { fill: #b9cbe4; }
+[data-theme="dark"] .xs-fir { fill: #1c4a35; } [data-theme="dark"] .xs-hill-back { fill: #2a3f60; } [data-theme="dark"] .xs-hill { fill: #3c5478; }
+[data-theme="dark"] .xs-hill-front { fill: #536e95; }
+/* Bezug ist die Breite der Landschaft, der Töff steht am linken Rand */
+.xmas-ride { position: absolute; left: 0; right: 0; bottom: 26px; animation: xmas-ride 17s linear infinite; }
+.xmas-ride > svg { display: block; width: 142px; }
+
+@media (width >= 48rem) {
+  [data-season="christmas"] main { padding-top: 56px; }
+  .xmas-lights-bar { top: 0; left: 16rem; }
+  .xmas-corner { width: 170px; }
+  .xmas-scene { margin-inline: -2.5rem; height: 210px; }
+  .xmas-ride { bottom: 32px; animation-duration: 26s; }
+  .xmas-ride > svg { width: 176px; }
+}
+
+@keyframes xmas-in { from { opacity: 0; } }
+@keyframes xmas-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes xmas-sway { 0%, 100% { transform: rotate(-3.5deg); } 50% { transform: rotate(3.5deg); } }
+/* Der Töff fährt durch, danach ist die Strasse eine Weile leer */
+@keyframes xmas-ride { 0% { transform: translateX(-50%); } 75%, 100% { transform: translateX(108%); } }
+@media (prefers-reduced-motion: reduce) { .xmas-ride { animation: none; transform: translateX(30%); } }

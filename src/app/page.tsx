@@ -1,3 +1,5 @@
+import { FirCorners } from "@/components/season/ChristmasArt";
+import { getSiteTheme } from "@/lib/site-theme";
 import Link from "next/link";
 import Image from "next/image";
 import { getPublishedEvents, getPublishedNews, getBoard } from "@/lib/db";
@@ -60,7 +62,7 @@ export default async function Home() {
   const todayName = new Date().toLocaleDateString("de-CH", { weekday: "long", timeZone: "Europe/Zurich" });
   // Aktuelle Zeiten von hostettler-moto.ch (Jahreszeit, Feiertage, Betriebsferien)
   const hours = await getHostettlerHours();
-  const membership = await getMembership();
+  const [membership, theme] = await Promise.all([getMembership(), getSiteTheme()]);
   const closedToday = isClosureToday(hours.closure, today);
   const asToday = (h: { day: string; time: string } | undefined) => (h && closedToday ? { ...h, time: "Betriebsferien" } : h);
   const todayShop = asToday(hours.shop.find((h) => h.day === todayName));
@@ -69,12 +71,16 @@ export default async function Home() {
   return (
     <div className="space-y-6">
       {/* Hero */}
-      <section className="glass-card px-6 pt-5 pb-6 text-center">
-        <Image src="/logo.png" alt="DOC Bern" width={96} height={96} className="mx-auto mb-3 rounded-2xl" priority />
+      <section className={`glass-card relative px-6 pb-6 text-center ${theme === "christmas" ? "pt-11" : "pt-5"}`}>
+        {theme === "christmas" && <FirCorners />}
+        <span className="season-hat w-fit mx-auto mb-3">
+          <Image src="/logo.png" alt="DOC Bern" width={96} height={96} className="rounded-2xl" priority />
+        </span>
         <h1 className="text-xl font-bold tracking-tight mb-1">Ducati Official Club Bern</h1>
         <p className="text-sm" style={{ color: "var(--text-secondary)" }}>
           Willkommen auf der Seite vom DOC-Bern.
         </p>
+        {theme === "christmas" && <p className="xmas-greeting">Frohe Weihnachten und allzeit gute Fahrt!</p>}
       </section>
 
       {/* Events + News. Mobil: untereinander. Desktop: zwei Spalten, die Karten liegen

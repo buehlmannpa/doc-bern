@@ -27,6 +27,8 @@ pass» → `Tests`).
   (Person, Bereich, Aktion, Text, Zeitraum, Nur Wichtiges), Blättern, Logrotate nach 3 Monaten, Oberfläche.
 - **Öffnungszeiten Vertragshändler** (Desktop und Smartphone): Zeiten werden von der Händler-Seite gelesen (hier eine Testseite, `E2E_FAKE_HOURS=1`), "heute" in Schweizer Zeit,
   Sommer-/Winterzeiten ohne App-Änderung, Ersatzzeiten mit Hinweis bei Ausfall oder veränderter Seite, Betriebsferien (aktuell, kommend, vorbei).
+- **Design** (Desktop und Smartphone): Weihnachten ein- und ausschalten, Admin-Bereich bleibt unverändert, Schnee liegt genau auf den
+  Kacheln und wächst, «Bewegung reduzieren» wird beachtet, keine fremden Aufrufe.
 - **Rechtliches** (Desktop und Smartphone): Fusszeile erst bei vollständigen Angaben, Impressum und Datenschutz mit den nötigen
   Angaben, nur Super-Admins pflegen sie, Besucher erhalten keine Cookies und lösen keine Aufrufe fremder Dienste aus.
 - **Mitgliederbeitrag** (Startseite und Admin → Beitrag): Karte mit CHF 98, Twint und Banküberweisung nur bei ausgefüllten Angaben, Adresse des Empfängers,

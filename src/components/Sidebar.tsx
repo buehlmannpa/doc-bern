@@ -73,7 +73,7 @@ export default function Sidebar() {
     >
       {/* Logo / Titel */}
       <div className="flex items-center gap-3 px-5 h-16 flex-shrink-0" style={{ borderBottom: "1px solid var(--hairline)" }}>
-        <Link href="/" aria-label="Zur Startseite">
+        <Link href="/" aria-label="Zur Startseite" className="season-hat flex-shrink-0">
           <Image src="/logo.png" alt="DOC Bern" width={40} height={40} className="rounded-xl" />
         </Link>
         <button type="button" onClick={handleWordmarkTap} className="min-w-0 text-left bg-transparent" aria-label="DOC Bern">
